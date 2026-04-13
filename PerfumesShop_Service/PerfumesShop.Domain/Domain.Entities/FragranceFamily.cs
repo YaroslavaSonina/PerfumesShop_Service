@@ -1,36 +1,38 @@
-﻿namespace Domain.Entities
+﻿using PerfumesShop.ValueObject;
+
+namespace PerfumesShop.Domain.Entities;
+
+public class FragranceFamily
 {
-    public class FragranceFamily
+    public Guid Id { get; private set; }
+    public BrandName Name { get; private set; }           // было string
+    public LogoUrl LogoUrl { get; private set; }         // было string
+    public Description Description { get; private set; }  // было string
+
+    private readonly List<Perfume> _perfumes = new();
+    public IReadOnlyCollection<Perfume> Perfumes => _perfumes.AsReadOnly();
+
+    private FragranceFamily() { }
+
+    public FragranceFamily(BrandName name, LogoUrl logoUrl, Description description)
     {
-        public Guid Id { get; private set; }
-        public string Name { get; private set; }
+        Id = Guid.NewGuid();
+        Name = name;
+        LogoUrl = logoUrl;
+        Description = description;
+    }
 
-        private readonly List<Perfume> _perfumes = new();
-        public IReadOnlyCollection<Perfume> Perfumes => _perfumes.AsReadOnly();
+    public void UpdateName(BrandName name) => Name = name;
+    public void UpdateLogo(LogoUrl logoUrl) => LogoUrl = logoUrl;
+    public void UpdateDescription(Description description) => Description = description;
 
-        private FragranceFamily() { }
+    public void AddPerfume(Perfume perfume)
+    {
+        _perfumes.Add(perfume);
+    }
 
-        public FragranceFamily(string name)
-        {
-            Id = Guid.NewGuid();
-            SetName(name);
-        }
-
-        public void SetName(string name)
-        {
-            if (string.IsNullOrWhiteSpace(name))
-                throw new ArgumentException("Название семейства не может быть пустым");
-            Name = name;
-        }
-
-        public void AddPerfume(Perfume perfume)
-        {
-            _perfumes.Add(perfume);
-        }
-
-        public override string ToString()
-        {
-            return $"FragranceFamily [Id: {Id}, Name: {Name}]";
-        }
+    public override string ToString()
+    {
+        return $"FragranceFamily [Id: {Id}, Name: {Name}]";
     }
 }

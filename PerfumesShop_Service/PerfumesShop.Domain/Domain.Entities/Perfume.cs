@@ -1,97 +1,69 @@
-﻿using Domain.Enums;
+﻿using PerfumesShop.Domain.Enums;
+using PerfumesShop.ValueObject;
 
-namespace Domain.Entities
+namespace PerfumesShop.Domain.Entities;
+
+public class Perfume
 {
-    public class Perfume
+    public Guid Id { get; private set; }
+    public Guid BrandId { get; private set; }
+    public Guid FamilyId { get; private set; }
+    public PerfumeName Name { get; private set; }           // было string
+    public Description Description { get; private set; }    // было string
+    public TopNotes TopNotes { get; private set; }          // было string
+    public HeartNotes HeartNotes { get; private set; }      // было string
+    public BaseNotes BaseNotes { get; private set; }        // было string
+    public Longevity Longevity { get; private set; }
+    public MainImageUrl MainImageUrl { get; private set; }  // было string
+    public bool IsActive { get; private set; }
+
+    public FragranceFamily Family { get; private set; }
+    private readonly List<PerfumeVariant> _variants = new();
+    public IReadOnlyCollection<PerfumeVariant> Variants => _variants.AsReadOnly();
+
+    private Perfume() { }
+
+    public Perfume(
+        Guid brandId,
+        Guid familyId,
+        PerfumeName name,
+        Description description,
+        TopNotes topNotes,
+        HeartNotes heartNotes,
+        BaseNotes baseNotes,
+        Longevity longevity,
+        MainImageUrl mainImageUrl)
     {
-        public Guid Id { get; private set; }
-        public Guid BrandId { get; private set; }
-        public Guid FamilyId { get; private set; }
-        public string Name { get; private set; }
-        public string Description { get; private set; }
-        public string TopNotes { get; private set; }      // Верхние ноты
-        public string HeartNotes { get; private set; }    // Средние ноты
-        public string BaseNotes { get; private set; }     // Базовые ноты
-        public Longevity Longevity { get; private set; }
-        public string MainImageUrl { get; private set; }
-        public bool IsActive { get; private set; }
+        Id = Guid.NewGuid();
+        BrandId = brandId;
+        FamilyId = familyId;
+        Name = name;
+        Description = description;
+        TopNotes = topNotes;
+        HeartNotes = heartNotes;
+        BaseNotes = baseNotes;
+        Longevity = longevity;
+        MainImageUrl = mainImageUrl;
+        IsActive = true;
+    }
 
-        // Навигационные свойства
-        public FragranceFamily Family { get; private set; }
-        private readonly List<PerfumeVariant> _variants = new();
-        public IReadOnlyCollection<PerfumeVariant> Variants => _variants.AsReadOnly();
+    public void UpdateName(PerfumeName name) => Name = name;
+    public void UpdateDescription(Description description) => Description = description;
+    public void UpdateTopNotes(TopNotes topNotes) => TopNotes = topNotes;
+    public void UpdateHeartNotes(HeartNotes heartNotes) => HeartNotes = heartNotes;
+    public void UpdateBaseNotes(BaseNotes baseNotes) => BaseNotes = baseNotes;
+    public void UpdateMainImage(MainImageUrl mainImageUrl) => MainImageUrl = mainImageUrl;
 
-        private Perfume() { }
+    public void Activate() => IsActive = true;
+    public void Deactivate() => IsActive = false;
 
-        public Perfume(
-            Guid brandId,
-            Guid familyId,
-            string name,
-            string description,
-            string topNotes,
-            string heartNotes,
-            string baseNotes,
-            Longevity longevity,
-            string mainImageUrl)
-        {
-            Id = Guid.NewGuid();
-            BrandId = brandId;
-            FamilyId = familyId;
-            SetName(name);
-            SetDescription(description);
-            SetTopNotes(topNotes);
-            SetHeartNotes(heartNotes);
-            SetBaseNotes(baseNotes);
-            Longevity = longevity;
-            SetMainImageUrl(mainImageUrl);
-            IsActive = true;
-        }
+    public void AddVariant(PerfumeVariant variant)
+    {
+        _variants.Add(variant);
+    }
 
-        public void SetName(string name)
-        {
-            if (string.IsNullOrWhiteSpace(name))
-                throw new ArgumentException("Название парфюма не может быть пустым");
-            Name = name;
-        }
-
-        public void SetDescription(string description)
-        {
-            Description = description ?? string.Empty;
-        }
-
-        public void SetTopNotes(string topNotes)
-        {
-            TopNotes = topNotes ?? string.Empty;
-        }
-
-        public void SetHeartNotes(string heartNotes)
-        {
-            HeartNotes = heartNotes ?? string.Empty;
-        }
-
-        public void SetBaseNotes(string baseNotes)
-        {
-            BaseNotes = baseNotes ?? string.Empty;
-        }
-
-        public void SetMainImageUrl(string mainImageUrl)
-        {
-            if (string.IsNullOrWhiteSpace(mainImageUrl))
-                throw new ArgumentException("URL изображения не может быть пустым");
-            MainImageUrl = mainImageUrl;
-        }
-
-        public void Activate() => IsActive = true;
-        public void Deactivate() => IsActive = false;
-
-        public void AddVariant(PerfumeVariant variant)
-        {
-            _variants.Add(variant);
-        }
-
-        public override string ToString()
-        {
-            return $"Perfume [Id: {Id}, Name: {Name}, BrandId: {BrandId}, FamilyId: {FamilyId}, Longevity: {Longevity}]";
-        }
+    public override string ToString()
+    {
+        return $"Perfume [Id: {Id}, Name: {Name}, BrandId: {BrandId}, FamilyId: {FamilyId}, Longevity: {Longevity}]";
     }
 }

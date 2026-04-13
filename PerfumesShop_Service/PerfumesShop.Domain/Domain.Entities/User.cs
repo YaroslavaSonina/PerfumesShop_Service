@@ -1,48 +1,43 @@
-﻿namespace Domain.Entities
+﻿using PerfumesShop.ValueObject;
+
+namespace PerfumesShop.Domain.Entities;
+
+public class User
 {
-    public class User
+    public Guid Id { get; private set; }
+    public Nickname Nickname { get; private set; }  // было string
+    public Guid? WishlistId { get; private set; }
+    public Guid? CartId { get; private set; }
+
+    public Wishlist Wishlist { get; private set; }
+    public Cart Cart { get; private set; }
+
+    private User() { }
+
+    public User(Nickname nickname)  // вместо string nickname
     {
-        public Guid Id { get; private set; }
-        public string Nickname { get; private set; }
-        public Guid? WishlistId { get; private set; }
-        public Guid? CartId { get; private set; }
+        Id = Guid.NewGuid();
+        Nickname = nickname;
+    }
 
-        // Навигационные свойства
-        public Wishlist Wishlist { get; private set; }
-        public Cart Cart { get; private set; }
+    public void UpdateNickname(Nickname nickname) => Nickname = nickname;
 
-        private User() { }
+    public void CreateCart()
+    {
+        var cart = new Cart(Id);
+        Cart = cart;
+        CartId = cart.Id;
+    }
 
-        public User(string nickname)
-        {
-            Id = Guid.NewGuid();
-            SetNickname(nickname);
-        }
+    public void CreateWishlist()
+    {
+        var wishlist = new Wishlist(Id);
+        Wishlist = wishlist;
+        WishlistId = wishlist.Id;
+    }
 
-        public void SetNickname(string nickname)
-        {
-            if (string.IsNullOrWhiteSpace(nickname))
-                throw new ArgumentException("Никнейм не может быть пустым");
-            Nickname = nickname;
-        }
-
-        public void CreateCart()
-        {
-            var cart = new Cart(Id);
-            Cart = cart;
-            CartId = cart.Id;
-        }
-
-        public void CreateWishlist()
-        {
-            var wishlist = new Wishlist(Id);
-            Wishlist = wishlist;
-            WishlistId = wishlist.Id;
-        }
-
-        public override string ToString()
-        {
-            return $"User [Id: {Id}, Nickname: {Nickname}]";
-        }
+    public override string ToString()
+    {
+        return $"User [Id: {Id}, Nickname: {Nickname}]";
     }
 }
