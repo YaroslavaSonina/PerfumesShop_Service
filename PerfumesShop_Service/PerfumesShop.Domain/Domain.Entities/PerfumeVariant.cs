@@ -9,7 +9,7 @@ public class PerfumeVariant
     public int VolumeMl { get; private set; }
     public decimal Price { get; private set; }
     public int QuantityInStock { get; private set; }
-    public Sku Sku { get; private set; }  // добавил SKU
+    public Sku Sku { get; private set; }  
 
     public Perfume Perfume { get; private set; }
 

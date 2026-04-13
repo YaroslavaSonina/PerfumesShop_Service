@@ -8,13 +8,13 @@ public class Perfume
     public Guid Id { get; private set; }
     public Guid BrandId { get; private set; }
     public Guid FamilyId { get; private set; }
-    public PerfumeName Name { get; private set; }           // было string
-    public Description Description { get; private set; }    // было string
-    public TopNotes TopNotes { get; private set; }          // было string
-    public HeartNotes HeartNotes { get; private set; }      // было string
-    public BaseNotes BaseNotes { get; private set; }        // было string
+    public PerfumeName Name { get; private set; }           
+    public Description Description { get; private set; }   
+    public TopNotes TopNotes { get; private set; }          
+    public HeartNotes HeartNotes { get; private set; }   
+    public BaseNotes BaseNotes { get; private set; }       
     public Longevity Longevity { get; private set; }
-    public MainImageUrl MainImageUrl { get; private set; }  // было string
+    public MainImageUrl MainImageUrl { get; private set; } 
     public bool IsActive { get; private set; }
 
     public FragranceFamily Family { get; private set; }
@@ -60,6 +60,32 @@ public class Perfume
     public void AddVariant(PerfumeVariant variant)
     {
         _variants.Add(variant);
+    }
+
+    public List<int> GetAvailableVolumes()
+    {
+        return _variants.Where(v => v.QuantityInStock > 0)
+                       .Select(v => v.VolumeMl)
+                       .Distinct()
+                       .OrderBy(v => v)
+                       .ToList();
+    }
+
+    public PerfumeVariant? GetVariantByVolume(int volumeMl)
+    {
+        return _variants.FirstOrDefault(v => v.VolumeMl == volumeMl);
+    }
+
+    public decimal GetPriceForVolume(int volumeMl)
+    {
+        var variant = _variants.FirstOrDefault(v => v.VolumeMl == volumeMl);
+        return variant?.Price ?? 0;
+    }
+
+    public bool IsVolumeAvailable(int volumeMl)
+    {
+        var variant = _variants.FirstOrDefault(v => v.VolumeMl == volumeMl);
+        return variant != null && variant.QuantityInStock > 0;
     }
 
     public override string ToString()

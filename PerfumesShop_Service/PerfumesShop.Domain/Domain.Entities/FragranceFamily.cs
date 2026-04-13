@@ -5,9 +5,9 @@ namespace PerfumesShop.Domain.Entities;
 public class FragranceFamily
 {
     public Guid Id { get; private set; }
-    public BrandName Name { get; private set; }           // было string
-    public LogoUrl LogoUrl { get; private set; }         // было string
-    public Description Description { get; private set; }  // было string
+    public BrandName Name { get; private set; }           
+    public LogoUrl LogoUrl { get; private set; }       
+    public Description Description { get; private set; } 
 
     private readonly List<Perfume> _perfumes = new();
     public IReadOnlyCollection<Perfume> Perfumes => _perfumes.AsReadOnly();

@@ -5,7 +5,7 @@ namespace PerfumesShop.Domain.Entities;
 public class User
 {
     public Guid Id { get; private set; }
-    public Nickname Nickname { get; private set; }  // было string
+    public Nickname Nickname { get; private set; }  
     public Guid? WishlistId { get; private set; }
     public Guid? CartId { get; private set; }
 
@@ -14,7 +14,7 @@ public class User
 
     private User() { }
 
-    public User(Nickname nickname)  // вместо string nickname
+    public User(Nickname nickname) 
     {
         Id = Guid.NewGuid();
         Nickname = nickname;

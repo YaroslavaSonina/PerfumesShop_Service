@@ -8,7 +8,7 @@ public class CartItem
     public Guid CartId { get; private set; }
     public Guid PerfumeId { get; private set; }
     public Guid VariantId { get; private set; }
-    public PerfumeName Name { get; private set; }  // было string
+    public PerfumeName Name { get; private set; }  
     public int VolumeMl { get; private set; }
     public decimal PriceAtAdd { get; private set; }
     public int Quantity { get; private set; }
@@ -21,7 +21,7 @@ public class CartItem
         Guid cartId,
         Guid perfumeId,
         Guid variantId,
-        PerfumeName name,  // вместо string name
+        PerfumeName name,  
         int volumeMl,
         decimal priceAtAdd,
         int quantity)

@@ -7,4 +7,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\PerfumesShop.Domain\PerfumesShop.Domain.csproj" />
+    <ProjectReference Include="..\PerfumesShop.ValueObject\PerfumesShop.ValueObject.csproj" />
+  </ItemGroup>
+
 </Project>
