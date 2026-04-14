@@ -8,10 +8,10 @@ namespace PerfumesShop.DomainApp
     {
         static void Main(string[] args)
         {
-            Console.WriteLine("=== Демонстрация работы домена PerfumesShop ===\n");
+            Console.WriteLine("Демонстрация работы домена PerfumesShop\n");
 
             //  ПОДГОТОВКА ТЕСТОВЫХ ДАННЫХ 
-            Console.WriteLine("--- Подготовка тестовых данных ---\n");
+            Console.WriteLine("Подготовка тестовых данных\n");
 
             // Создание брендов (семейств)
             var chanel = new FragranceFamily(
