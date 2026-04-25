@@ -1,53 +1,40 @@
-﻿namespace PerfumesShop.Domain.Entities;
+﻿using PerfumesShop.Domain.Base;
+using PerfumesShop.Domain.Exceptions;
 
-public class Wishlist
+namespace PerfumesShop.Domain.Entities;
+
+public class Wishlist : Entity<Guid>
 {
-    public Guid Id { get; private set; }
-    public Guid UserId { get; private set; }
+    private readonly ICollection<WishlistItem> _items = [];
 
-    private readonly List<WishlistItem> _items = new();
-    public IReadOnlyCollection<WishlistItem> Items => _items.AsReadOnly();
+    public User User { get; private set; }
+    public IReadOnlyCollection<WishlistItem> Items => _items.ToList().AsReadOnly();
 
-    public int Count => _items.Count;
+    protected Wishlist() { }
 
-    private Wishlist() { }
-
-    public Wishlist(Guid userId)
+    public Wishlist(Guid id, User user) : base(id)
     {
-        Id = Guid.NewGuid();
-        UserId = userId;
+        User = user ?? throw new ArgumentNullValueException(nameof(user));
     }
 
-    public void AddItem(WishlistItem item)
+    public WishlistItem AddItem(Perfume perfume, PerfumeVariant variant)
     {
-        if (item == null)
-            throw new ArgumentNullException(nameof(item));
+        if (perfume == null) throw new ArgumentNullValueException(nameof(perfume));
+        if (variant == null) throw new ArgumentNullValueException(nameof(variant));
+        if (!perfume.IsActive) throw new InactivePerfumeException(perfume.Id);
+        if (_items.Any(i => i.PerfumeId == perfume.Id && i.VariantId == variant.Id))
+            throw new PerfumeAlreadyInWishlistException(perfume.Id, this);
 
-        var exists = _items.Any(i => i.PerfumeId == item.PerfumeId &&
-                                     i.VariantId == item.VariantId);
-        if (exists)
-            throw new InvalidOperationException("Парфюм уже в списке желаний");
-
+        var item = new WishlistItem(Guid.NewGuid(), Id, perfume.Id, variant.Id, variant.Price);
         _items.Add(item);
+        return item;
     }
 
-    public void RemoveItem(Guid wishlistItemId)
+    public void RemoveItem(Guid itemId)
     {
-        var item = _items.FirstOrDefault(i => i.Id == wishlistItemId);
-        if (item != null)
-            _items.Remove(item);
-    }
-
-    public void RemovePerfume(Guid perfumeId)
-    {
-        var itemsToRemove = _items.Where(i => i.PerfumeId == perfumeId).ToList();
-        foreach (var item in itemsToRemove)
-            _items.Remove(item);
-    }
-
-    public bool ContainsPerfume(Guid perfumeId)
-    {
-        return _items.Any(i => i.PerfumeId == perfumeId);
+        var item = _items.FirstOrDefault(i => i.Id == itemId)
+                   ?? throw new WishlistItemNotFoundException(itemId, this);
+        _items.Remove(item);
     }
 
     public void Clear()
@@ -57,6 +44,6 @@ public class Wishlist
 
     public override string ToString()
     {
-        return $"Wishlist [Id: {Id}, UserId: {UserId}, ItemsCount: {_items.Count}]";
+        return $"Wishlist {Id} UserId: {User.Id} ItemsCount: {_items.Count}";
     }
 }

@@ -1,38 +1,22 @@
-﻿using PerfumesShop.ValueObject;
+﻿using PerfumesShop.Domain.Base;
+using PerfumesShop.Domain.Exceptions;
+using PerfumesShop.ValueObject;
 
 namespace PerfumesShop.Domain.Entities;
 
-public class FragranceFamily
+public class FragranceFamily : Entity<Guid>
 {
-    public Guid Id { get; private set; }
-    public BrandName Name { get; private set; }           
-    public LogoUrl LogoUrl { get; private set; }       
-    public Description Description { get; private set; } 
+    public PerfumeName Name { get; private set; }
 
-    private readonly List<Perfume> _perfumes = new();
-    public IReadOnlyCollection<Perfume> Perfumes => _perfumes.AsReadOnly();
+    protected FragranceFamily() { }
 
-    private FragranceFamily() { }
-
-    public FragranceFamily(BrandName name, LogoUrl logoUrl, Description description)
+    public FragranceFamily(Guid id, PerfumeName name) : base(id)
     {
-        Id = Guid.NewGuid();
-        Name = name;
-        LogoUrl = logoUrl;
-        Description = description;
-    }
-
-    public void UpdateName(BrandName name) => Name = name;
-    public void UpdateLogo(LogoUrl logoUrl) => LogoUrl = logoUrl;
-    public void UpdateDescription(Description description) => Description = description;
-
-    public void AddPerfume(Perfume perfume)
-    {
-        _perfumes.Add(perfume);
+        Name = name ?? throw new ArgumentNullValueException(nameof(name));
     }
 
     public override string ToString()
     {
-        return $"FragranceFamily [Id: {Id}, Name: {Name}]";
+        return $"FragranceFamily {Id} Name: {Name}";
     }
 }

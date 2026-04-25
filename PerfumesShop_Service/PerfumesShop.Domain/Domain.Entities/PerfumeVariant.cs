@@ -1,76 +1,77 @@
-﻿using PerfumesShop.ValueObject;
+﻿using PerfumesShop.Domain.Base;
+using PerfumesShop.Domain.Exceptions;
+using PerfumesShop.ValueObject;
 
 namespace PerfumesShop.Domain.Entities;
 
-public class PerfumeVariant
+public class PerfumeVariant : Entity<Guid>
 {
-    public Guid Id { get; private set; }
     public Guid PerfumeId { get; private set; }
-    public int VolumeMl { get; private set; }
-    public decimal Price { get; private set; }
+    public Volume Volume { get; private set; }
+    public Price Price { get; private set; }
+    public Sku Sku { get; private set; }
     public int QuantityInStock { get; private set; }
-    public Sku Sku { get; private set; }  
 
-    public Perfume Perfume { get; private set; }
-
-    private PerfumeVariant() { }
+    protected PerfumeVariant() { }
 
     public PerfumeVariant(
+        Guid id,
         Guid perfumeId,
-        int volumeMl,
-        decimal price,
-        int quantityInStock,
-        Sku sku)
+        Volume volume,
+        Price price,
+        Sku sku,
+        int quantityInStock) : base(id)
     {
-        Id = Guid.NewGuid();
         PerfumeId = perfumeId;
-        SetVolumeMl(volumeMl);
-        SetPrice(price);
-        SetQuantityInStock(quantityInStock);
-        Sku = sku;
+        Volume = volume ?? throw new ArgumentNullValueException(nameof(volume));
+        Price = price ?? throw new ArgumentNullValueException(nameof(price));
+        Sku = sku ?? throw new ArgumentNullValueException(nameof(sku));
+        QuantityInStock = quantityInStock >= 0
+            ? quantityInStock
+            : throw new ArgumentOutOfRangeException(nameof(quantityInStock), "Quantity in stock cannot be negative.");
     }
 
-    public void SetVolumeMl(int volumeMl)
+    public bool SetPrice(Price newPrice)
     {
-        if (volumeMl <= 0)
-            throw new ArgumentException("Объем должен быть больше нуля");
-        VolumeMl = volumeMl;
+        if (newPrice == null) throw new ArgumentNullValueException(nameof(newPrice));
+        if (Price == newPrice) return false;
+        Price = newPrice;
+        return true;
     }
 
-    public void SetPrice(decimal price)
+    public bool SetSku(Sku newSku)
     {
-        if (price <= 0)
-            throw new ArgumentException("Цена должна быть больше нуля");
-        Price = price;
+        if (newSku == null) throw new ArgumentNullValueException(nameof(newSku));
+        if (Sku == newSku) return false;
+        Sku = newSku;
+        return true;
     }
 
-    public void SetQuantityInStock(int quantity)
+    public bool SetQuantityInStock(int newQuantity)
     {
-        if (quantity < 0)
-            throw new ArgumentException("Количество на складе не может быть отрицательным");
-        QuantityInStock = quantity;
+        if (newQuantity < 0)
+            throw new ArgumentOutOfRangeException(nameof(newQuantity), "Quantity in stock cannot be negative.");
+        if (QuantityInStock == newQuantity) return false;
+        QuantityInStock = newQuantity;
+        return true;
     }
 
     public void DecreaseStock(int quantity)
     {
-        if (quantity <= 0)
-            throw new ArgumentException("Количество должно быть больше нуля");
-        if (QuantityInStock - quantity < 0)
-            throw new InvalidOperationException("Недостаточно товара на складе");
+        if (quantity <= 0) throw new ArgumentOutOfRangeException(nameof(quantity), "Quantity must be positive.");
+        if (QuantityInStock < quantity)
+            throw new InsufficientStockException(Id, quantity, QuantityInStock);
         QuantityInStock -= quantity;
     }
 
     public void IncreaseStock(int quantity)
     {
-        if (quantity <= 0)
-            throw new ArgumentException("Количество должно быть больше нуля");
+        if (quantity <= 0) throw new ArgumentOutOfRangeException(nameof(quantity), "Quantity must be positive.");
         QuantityInStock += quantity;
     }
 
-    public bool IsInStock() => QuantityInStock > 0;
-
     public override string ToString()
     {
-        return $"PerfumeVariant [Id: {Id}, PerfumeId: {PerfumeId}, Volume: {VolumeMl}ml, Price: {Price}, Sku: {Sku}, InStock: {QuantityInStock}]";
+        return $"PerfumeVariant {Id} PerfumeId: {PerfumeId} Volume: {Volume}ml Price: {Price} SKU: {Sku} Stock: {QuantityInStock}";
     }
 }

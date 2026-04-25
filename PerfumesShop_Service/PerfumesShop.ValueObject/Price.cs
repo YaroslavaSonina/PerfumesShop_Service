@@ -3,4 +3,4 @@ using PerfumesShop.ValueObject.Validators;
 
 namespace PerfumesShop.ValueObject;
 
-public class TopNotes(string? value) : ValueObject<string>(new TopNotesValidator(), value ?? string.Empty);
+public class Price(decimal amount) : ValueObject<decimal>(new PriceValidator(), amount);

@@ -3,4 +3,4 @@ using PerfumesShop.ValueObject.Validators;
 
 namespace PerfumesShop.ValueObject;
 
-public class PerfumeName(string value) : ValueObject<string>(new PerfumeNameValidator(), value);
+public class PerfumeName(string name) : ValueObject<string>(new PerfumeNameValidator(), name);

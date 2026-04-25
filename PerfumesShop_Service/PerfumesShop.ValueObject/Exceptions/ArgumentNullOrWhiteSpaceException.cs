@@ -1,4 +1,4 @@
 ﻿namespace PerfumesShop.ValueObject.Exceptions;
 
 public class ArgumentNullOrWhiteSpaceException(string paramName)
-    : ArgumentNullException(paramName, $"The \"{paramName}\" mustn't be null, empty or consists only of white-space characters.");
+    : ArgumentNullException(paramName, $"The \"{paramName}\" of note mustn't be null, empty or consists only of white-space characters.");

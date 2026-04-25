@@ -1,43 +1,42 @@
-﻿using PerfumesShop.ValueObject;
+﻿using PerfumesShop.Domain.Base;
+using PerfumesShop.Domain.Exceptions;
 
 namespace PerfumesShop.Domain.Entities;
 
-public class User
+public class User : Entity<Guid>
 {
-    public Guid Id { get; private set; }
-    public Nickname Nickname { get; private set; }  
+    public string Username { get; private set; }
     public Guid? WishlistId { get; private set; }
     public Guid? CartId { get; private set; }
 
-    public Wishlist Wishlist { get; private set; }
-    public Cart Cart { get; private set; }
+    protected User() { }
 
-    private User() { }
-
-    public User(Nickname nickname) 
+    public User(Guid id, string username) : base(id)
     {
-        Id = Guid.NewGuid();
-        Nickname = nickname;
+        Username = username ?? throw new ArgumentNullValueException(nameof(username));
     }
 
-    public void UpdateNickname(Nickname nickname) => Nickname = nickname;
-
-    public void CreateCart()
+    public bool ChangeUsername(string newUsername)
     {
-        var cart = new Cart(Id);
-        Cart = cart;
-        CartId = cart.Id;
+        if (newUsername == null) throw new ArgumentNullValueException(nameof(newUsername));
+        if (string.IsNullOrWhiteSpace(newUsername)) throw new ArgumentException("Username cannot be empty or whitespace.", nameof(newUsername));
+        if (Username == newUsername) return false;
+        Username = newUsername;
+        return true;
     }
 
-    public void CreateWishlist()
+    public void SetWishlistId(Guid wishlistId)
     {
-        var wishlist = new Wishlist(Id);
-        Wishlist = wishlist;
-        WishlistId = wishlist.Id;
+        WishlistId = wishlistId;
+    }
+
+    public void SetCartId(Guid cartId)
+    {
+        CartId = cartId;
     }
 
     public override string ToString()
     {
-        return $"User [Id: {Id}, Nickname: {Nickname}]";
+        return $"User {Id} Username: {Username}";
     }
 }

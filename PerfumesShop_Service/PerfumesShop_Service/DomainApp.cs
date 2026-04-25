@@ -1,412 +1,343 @@
 ﻿using PerfumesShop.Domain.Entities;
-using PerfumesShop.ValueObject;
 using PerfumesShop.Domain.Enums;
+using PerfumesShop.ValueObject;
 
-namespace PerfumesShop.DomainApp
+namespace PerfumesShop.DomainApp;
+
+class Program
 {
-    class Program
+    static void Main(string[] args)
     {
-        static void Main(string[] args)
+        // ===== ПОДГОТОВКА ТЕСТОВЫХ ДАННЫХ =====
+        Console.WriteLine("--- Подготовка тестовых данных ---\n");
+
+        // Создание пользователя
+        var user = new User(Guid.NewGuid(), "PerfumeLover");
+        Console.WriteLine($"Создан пользователь: {user}\n");
+
+        // Создание вишлиста и корзины
+        var wishlist = new Wishlist(Guid.NewGuid(), user);
+        var cart = new Cart(Guid.NewGuid(), user);
+        user.SetWishlistId(wishlist.Id);
+        user.SetCartId(cart.Id);
+        Console.WriteLine($"Создан вишлист: {wishlist}");
+        Console.WriteLine($"Создана корзина: {cart}\n");
+
+        // Создание бренда
+        var brand = new Brand(
+            Guid.NewGuid(),
+            new BrandName("Chanel"),
+            new LogoUrl("https://example.com/chanel-logo.png"),
+            new DescriptionText("Французский дом моды, основанный Коко Шанель"));
+        Console.WriteLine($"Создан бренд: {brand}\n");
+
+        // Создание семейства ароматов
+        var family = new FragranceFamily(
+            Guid.NewGuid(),
+            new PerfumeName("Цветочные"));
+        Console.WriteLine($"Создано семейство ароматов: {family}\n");
+
+        // Создание нот
+        var note1 = new Note(Guid.NewGuid(), new PerfumeName("Бергамот"), NoteType.Top);
+        var note2 = new Note(Guid.NewGuid(), new PerfumeName("Жасмин"), NoteType.Heart);
+        var note3 = new Note(Guid.NewGuid(), new PerfumeName("Ваниль"), NoteType.Base);
+        Console.WriteLine("Созданы ноты:");
+        Console.WriteLine($"  {note1}");
+        Console.WriteLine($"  {note2}");
+        Console.WriteLine($"  {note3}\n");
+
+        // Создание парфюма
+        var perfume = new Perfume(
+            Guid.NewGuid(),
+            brand.Id,
+            family.Id,
+            new PerfumeName("Chanel No. 5"),
+            new DescriptionText("Легендарный аромат, созданный в 1921 году"),
+            Longevity.Long,
+            new LogoUrl("https://example.com/chanel-no5.jpg"));
+        Console.WriteLine($"Создан парфюм: {perfume}\n");
+
+        // Добавление нот к парфюму
+        perfume.AddNote(note1);
+        perfume.AddNote(note2);
+        perfume.AddNote(note3);
+        Console.WriteLine($"Ноты добавлены к парфюму. Всего нот: {perfume.Notes.Count}\n");
+
+        // Добавление вариантов
+        var variant1 = new PerfumeVariant(Guid.NewGuid(), perfume.Id, new Volume(30), new Price(8999.99m), new Sku("CH-N5-30"), 10);
+        var variant2 = new PerfumeVariant(Guid.NewGuid(), perfume.Id, new Volume(50), new Price(12999.99m), new Sku("CH-N5-50"), 5);
+        var variant3 = new PerfumeVariant(Guid.NewGuid(), perfume.Id, new Volume(100), new Price(18999.99m), new Sku("CH-N5-100"), 3);
+        perfume.AddVariant(variant1);
+        perfume.AddVariant(variant2);
+        perfume.AddVariant(variant3);
+        Console.WriteLine("Добавлены варианты парфюма:");
+        Console.WriteLine($"  {variant1}");
+        Console.WriteLine($"  {variant2}");
+        Console.WriteLine($"  {variant3}\n");
+
+        // ===== 1. ДОБАВЛЕНИЕ ТОВАРА В КОРЗИНУ =====
+        Console.WriteLine("--- 1. Добавление товара в корзину ---");
+        var cartItem1 = cart.AddItem(perfume, variant2, 2);
+        Console.WriteLine($"Добавлен товар: {cartItem1}");
+        Console.WriteLine($"Товаров в корзине: {cart.Items.Count}\n");
+
+        // ===== 2. ДОБАВЛЕНИЕ ДРУГОГО ТОВАРА =====
+        Console.WriteLine("--- 2. Добавление другого товара в корзину ---");
+        var cartItem2 = cart.AddItem(perfume, variant1, 1);
+        Console.WriteLine($"Добавлен товар: {cartItem2}");
+        Console.WriteLine($"Товаров в корзине: {cart.Items.Count}\n");
+
+        // ===== 3. ИЗМЕНЕНИЕ КОЛИЧЕСТВА =====
+        Console.WriteLine("--- 3. Изменение количества в корзине ---");
+        cart.UpdateItemQuantity(cartItem1.Id, 3);
+        Console.WriteLine($"Количество изменено на: {cartItem1.Quantity}\n");
+
+        // ===== 4. УДАЛЕНИЕ ТОВАРА ИЗ КОРЗИНЫ =====
+        Console.WriteLine("--- 4. Удаление товара из корзины ---");
+        cart.RemoveItem(cartItem2.Id);
+        Console.WriteLine($"Товаров в корзине после удаления: {cart.Items.Count}\n");
+
+        // ===== 5. ОЧИСТКА КОРЗИНЫ =====
+        Console.WriteLine("--- 5. Очистка корзины ---");
+        cart.Clear();
+        Console.WriteLine($"Товаров в корзине после очистки: {cart.Items.Count}\n");
+
+        // ===== 6. ДОБАВЛЕНИЕ В ВИШЛИСТ =====
+        Console.WriteLine("--- 6. Добавление в вишлист ---");
+        var wishlistItem1 = wishlist.AddItem(perfume, variant3);
+        Console.WriteLine($"Добавлен товар в вишлист: {wishlistItem1}\n");
+
+        // ===== 7. ДОБАВЛЕНИЕ ЕЩЁ ОДНОГО В ВИШЛИСТ =====
+        Console.WriteLine("--- 7. Добавление ещё одного товара в вишлист ---");
+        var wishlistItem2 = wishlist.AddItem(perfume, variant1);
+        Console.WriteLine($"Добавлен товар в вишлист: {wishlistItem2}");
+        Console.WriteLine($"Товаров в вишлисте: {wishlist.Items.Count}\n");
+
+        // ===== 8. УДАЛЕНИЕ ИЗ ВИШЛИСТА =====
+        Console.WriteLine("--- 8. Удаление из вишлиста ---");
+        wishlist.RemoveItem(wishlistItem2.Id);
+        Console.WriteLine($"Товаров в вишлисте после удаления: {wishlist.Items.Count}\n");
+
+        // ===== 9. ОЧИСТКА ВИШЛИСТА =====
+        Console.WriteLine("--- 9. Очистка вишлиста ---");
+        wishlist.Clear();
+        Console.WriteLine($"Товаров в вишлисте после очистки: {wishlist.Items.Count}\n");
+
+        // ===== 10. ПРОСМОТР ВАРИАНТОВ ПАРФЮМА =====
+        Console.WriteLine("--- 10. Просмотр вариантов парфюма ---");
+        Console.WriteLine($"Парфюм: {perfume.Name.Value}");
+        Console.WriteLine($"Вариантов: {perfume.Variants.Count}");
+        foreach (var v in perfume.Variants)
         {
-            Console.WriteLine("Демонстрация работы домена PerfumesShop\n");
-
-            //  ПОДГОТОВКА ТЕСТОВЫХ ДАННЫХ 
-            Console.WriteLine("Подготовка тестовых данных\n");
-
-            // Создание брендов (семейств)
-            var chanel = new FragranceFamily(
-                new BrandName("Chanel"),
-                new LogoUrl("https://example.com/chanel.png"),
-                new Description("Французский люксовый бренд")
-            );
-
-            var dior = new FragranceFamily(
-                new BrandName("Dior"),
-                new LogoUrl("https://example.com/dior.png"),
-                new Description("Легендарные ароматы")
-            );
-
-            var creed = new FragranceFamily(
-                new BrandName("Creed"),
-                new LogoUrl("https://example.com/creed.png"),
-                new Description("Нишевая парфюмерия")
-            );
-
-            // Создание парфюмов
-            var bleuChanel = new Perfume(
-                chanel.Id,
-                chanel.Id,
-                new PerfumeName("Bleu de Chanel"),
-                new Description("Древесно-ароматический унисекс аромат"),
-                new TopNotes("Грейпфрут, Бергамот, Лимон"),
-                new HeartNotes("Имбирь, Ладан, Жасмин"),
-                new BaseNotes("Сандал, Кедр, Ветивер"),
-                Longevity.Long,
-                new MainImageUrl("https://example.com/bleu.jpg")
-            );
-
-            var sauvage = new Perfume(
-                dior.Id,
-                dior.Id,
-                new PerfumeName("Sauvage"),
-                new Description("Свежий и дерзкий аромат"),
-                new TopNotes("Бергамот, Калабрийский бергамот"),
-                new HeartNotes("Перец Сичуань, Лаванда"),
-                new BaseNotes("Амбра, Кедр"),
-                Longevity.VeryLong,
-                new MainImageUrl("https://example.com/sauvage.jpg")
-            );
-
-            var aventus = new Perfume(
-                creed.Id,
-                creed.Id,
-                new PerfumeName("Aventus"),
-                new Description("Аромат успеха и силы"),
-                new TopNotes("Ананас, Черная смородина, Яблоко"),
-                new HeartNotes("Береза, Роза, Жасмин"),
-                new BaseNotes("Дубовый мох, Мускус, Ваниль"),
-                Longevity.VeryLong,
-                new MainImageUrl("https://example.com/aventus.jpg")
-            );
-
-            var cocoMademoiselle = new Perfume(
-                chanel.Id,
-                chanel.Id,
-                new PerfumeName("Coco Mademoiselle"),
-                new Description("Женственный и элегантный аромат"),
-                new TopNotes("Апельсин, Бергамот, Грейпфрут"),
-                new HeartNotes("Жасмин, Роза, Личи"),
-                new BaseNotes("Пачули, Ветивер, Ваниль"),
-                Longevity.Long,
-                new MainImageUrl("https://example.com/coco.jpg")
-            );
-
-            // Добавление вариантов (объемы) - SKU теперь разной длины
-            var bleu30ml = new PerfumeVariant(bleuChanel.Id, 30, 4500m, 10, new Sku("BLEU30"));
-            var bleu50ml = new PerfumeVariant(bleuChanel.Id, 50, 6500m, 15, new Sku("BLEU50"));
-            var bleu100ml = new PerfumeVariant(bleuChanel.Id, 100, 9500m, 5, new Sku("BLEU100"));
-            bleuChanel.AddVariant(bleu30ml);
-            bleuChanel.AddVariant(bleu50ml);
-            bleuChanel.AddVariant(bleu100ml);
-
-            var sauvage30ml = new PerfumeVariant(sauvage.Id, 30, 5000m, 8, new Sku("SAUV30"));
-            var sauvage60ml = new PerfumeVariant(sauvage.Id, 60, 7500m, 12, new Sku("SAUV60"));
-            var sauvage100ml = new PerfumeVariant(sauvage.Id, 100, 10500m, 3, new Sku("SAUV100"));
-            sauvage.AddVariant(sauvage30ml);
-            sauvage.AddVariant(sauvage60ml);
-            sauvage.AddVariant(sauvage100ml);
-
-            var aventus50ml = new PerfumeVariant(aventus.Id, 50, 12000m, 5, new Sku("AVNT50"));
-            var aventus100ml = new PerfumeVariant(aventus.Id, 100, 18000m, 2, new Sku("AVNT100"));
-            aventus.AddVariant(aventus50ml);
-            aventus.AddVariant(aventus100ml);
-
-            var coco35ml = new PerfumeVariant(cocoMademoiselle.Id, 35, 5500m, 10, new Sku("COCO35"));
-            var coco50ml = new PerfumeVariant(cocoMademoiselle.Id, 50, 7500m, 8, new Sku("COCO50"));
-            cocoMademoiselle.AddVariant(coco35ml);
-            cocoMademoiselle.AddVariant(coco50ml);
-
-            // Добавление парфюмов в семейства
-            chanel.AddPerfume(bleuChanel);
-            chanel.AddPerfume(cocoMademoiselle);
-            dior.AddPerfume(sauvage);
-            creed.AddPerfume(aventus);
-
-            // Создание каталога
-            var catalog = new PerfumeCatalog();
-            catalog.AddPerfume(bleuChanel);
-            catalog.AddPerfume(sauvage);
-            catalog.AddPerfume(aventus);
-            catalog.AddPerfume(cocoMademoiselle);
-
-            // Создание пользователя
-            var user = new User(new Nickname("ParfumLover"));
-            user.CreateCart();
-            user.CreateWishlist();
-
-            //  1. ПРОСМОТР ВСЕХ ДУХОВ 
-            Console.WriteLine("1. Просмотр всех духов:");
-            foreach (var perfume in catalog.GetAllPerfumes())
-            {
-                string brandName = "";
-                if (perfume.FamilyId == chanel.Id)
-                    brandName = chanel.Name.Value;
-                else if (perfume.FamilyId == dior.Id)
-                    brandName = dior.Name.Value;
-                else if (perfume.FamilyId == creed.Id)
-                    brandName = creed.Name.Value;
-
-                Console.WriteLine($"- {perfume.Name.Value} | {brandName} | {perfume.Longevity}");
-            }
-            Console.WriteLine();
-
-            //  2. ФИЛЬТРАЦИЯ ПО БРЕНДУ 
-            Console.WriteLine("2. Фильтрация по бренду (Chanel):");
-            var chanelPerfumes = catalog.FilterByBrand(chanel.Id);
-            foreach (var perfume in chanelPerfumes)
-            {
-                Console.WriteLine($"- {perfume.Name.Value} | {perfume.BaseNotes.Value}");
-            }
-            Console.WriteLine();
-
-            //  3. ФИЛЬТРАЦИЯ ПО СЕМЕЙСТВУ АРОМАТОВ 
-            Console.WriteLine("3. Фильтрация по семейству (Creed):");
-            var creedPerfumes = catalog.FilterByFamily(creed.Id);
-            foreach (var perfume in creedPerfumes)
-            {
-                Console.WriteLine($"- {perfume.Name.Value} | {perfume.TopNotes.Value}");
-            }
-            Console.WriteLine();
-
-            //  4. ФИЛЬТРАЦИЯ ПО ЦЕНОВОМУ ДИАПАЗОНУ 
-            Console.WriteLine("4. Фильтрация по цене (5000 - 10000 руб.):");
-            var priceFiltered = catalog.FilterByPriceRange(5000, 10000);
-            foreach (var perfume in priceFiltered)
-            {
-                var prices = string.Join(", ", perfume.Variants.Select(v => $"{v.VolumeMl}мл - {v.Price}₽"));
-                Console.WriteLine($"- {perfume.Name.Value}: {prices}");
-            }
-            Console.WriteLine();
-
-            //  5. ФИЛЬТРАЦИЯ ПО ОБЪЕМУ 
-            Console.WriteLine("5. Фильтрация по объему (100мл):");
-            var volumeFiltered = catalog.FilterByVolume(100);
-            foreach (var perfume in volumeFiltered)
-            {
-                var variant = perfume.GetVariantByVolume(100);
-                Console.WriteLine($"- {perfume.Name.Value} | Цена за 100мл: {variant?.Price}₽");
-            }
-            Console.WriteLine();
-
-            //  6. ПРОСМОТР ДЕТАЛЬНОЙ КАРТОЧКИ 
-            Console.WriteLine("6. Детальная карточка товара (Bleu de Chanel):");
-            var detailPerfume = catalog.GetPerfumeById(bleuChanel.Id);
-            if (detailPerfume != null)
-            {
-                string brandName = "";
-                if (detailPerfume.FamilyId == chanel.Id)
-                    brandName = chanel.Name.Value;
-                else if (detailPerfume.FamilyId == dior.Id)
-                    brandName = dior.Name.Value;
-                else if (detailPerfume.FamilyId == creed.Id)
-                    brandName = creed.Name.Value;
-
-                Console.WriteLine($"Название: {detailPerfume.Name.Value}");
-                Console.WriteLine($"Бренд: {brandName}");
-                Console.WriteLine($"Описание: {detailPerfume.Description.Value}");
-                Console.WriteLine($"Верхние ноты: {detailPerfume.TopNotes.Value}");
-                Console.WriteLine($"Средние ноты: {detailPerfume.HeartNotes.Value}");
-                Console.WriteLine($"Базовые ноты: {detailPerfume.BaseNotes.Value}");
-                Console.WriteLine($"Стойкость: {detailPerfume.Longevity}");
-                Console.WriteLine($"Главное фото: {detailPerfume.MainImageUrl.Value}");
-                Console.WriteLine("Доступные объемы:");
-                foreach (var variant in detailPerfume.Variants)
-                {
-                    Console.WriteLine($"  - {variant.VolumeMl}мл | {variant.Price}₽ | В наличии: {variant.QuantityInStock} шт.");
-                }
-            }
-            Console.WriteLine();
-
-            //  7. ДОБАВЛЕНИЕ ДУХОВ В КОРЗИНУ (С ВЫБОРОМ ОБЪЕМА) 
-            Console.WriteLine("7. Добавление в корзину (Bleu de Chanel, 50мл, 2 шт.):");
-            var selectedVariant = detailPerfume?.GetVariantByVolume(50);
-            if (selectedVariant != null && selectedVariant.IsInStock())
-            {
-                var cartItem = new CartItem(
-                    user.Cart.Id,
-                    detailPerfume.Id,
-                    selectedVariant.Id,
-                    detailPerfume.Name,
-                    selectedVariant.VolumeMl,
-                    selectedVariant.Price,
-                    2
-                );
-                user.Cart.AddItem(cartItem);
-                Console.WriteLine($"Добавлено: {cartItem.Name.Value} ({cartItem.VolumeMl}мл) x{cartItem.Quantity} = {cartItem.GetTotalPrice()}₽");
-            }
-            Console.WriteLine();
-
-            //  8. ПРОСМОТР КОРЗИНЫ 
-            Console.WriteLine("8. Просмотр корзины:");
-            if (user.Cart.Items.Any())
-            {
-                foreach (var item in user.Cart.Items)
-                {
-                    Console.WriteLine($"- {item.Name.Value} | {item.VolumeMl}мл | {item.Quantity} шт. | {item.GetTotalPrice()}₽");
-                }
-                Console.WriteLine($"Общая сумма: {user.Cart.TotalPrice}₽");
-            }
-            else
-            {
-                Console.WriteLine("Корзина пуста");
-            }
-            Console.WriteLine();
-
-            //  9. ДОБАВЛЕНИЕ ДУХОВ В ВИШЛИСТ 
-            Console.WriteLine("9. Добавление в вишлист (Sauvage, 60мл):");
-            var sauvageDetail = catalog.GetPerfumeById(sauvage.Id);
-            var sauvageVariant = sauvageDetail?.GetVariantByVolume(60);
-            if (sauvageVariant != null)
-            {
-                var wishlistItem = new WishlistItem(
-                    user.Wishlist.Id,
-                    sauvage.Id,
-                    sauvageVariant.Id,
-                    sauvageVariant.VolumeMl,
-                    sauvageVariant.Price
-                );
-                user.Wishlist.AddItem(wishlistItem);
-                Console.WriteLine($"Добавлен в вишлист: {sauvageDetail.Name.Value} ({sauvageVariant.VolumeMl}мл)");
-            }
-            Console.WriteLine();
-
-            //  10. ПРОСМОТР ВИШЛИСТА 
-            Console.WriteLine("10. Просмотр вишлиста:");
-            if (user.Wishlist.Items.Any())
-            {
-                foreach (var item in user.Wishlist.Items)
-                {
-                    var perfume = catalog.GetPerfumeById(item.PerfumeId);
-                    string brandName = "";
-                    if (perfume.FamilyId == chanel.Id)
-                        brandName = chanel.Name.Value;
-                    else if (perfume.FamilyId == dior.Id)
-                        brandName = dior.Name.Value;
-                    else if (perfume.FamilyId == creed.Id)
-                        brandName = creed.Name.Value;
-
-                    Console.WriteLine($"- {perfume?.Name.Value ?? "Товар"} | {brandName} | {item.VolumeMl}мл | {item.PriceAtAdd}₽");
-                }
-            }
-            else
-            {
-                Console.WriteLine("Вишлист пуст");
-            }
-            Console.WriteLine();
-
-            //  11. УДАЛЕНИЕ ПОЗИЦИЙ ИЗ КОРЗИНЫ 
-            Console.WriteLine("11. Удаление позиции из корзины:");
-            var itemToRemove = user.Cart.Items.FirstOrDefault();
-            if (itemToRemove != null)
-            {
-                user.Cart.RemoveItem(itemToRemove.Id);
-                Console.WriteLine($"Удален: {itemToRemove.Name.Value}");
-            }
-            Console.WriteLine($"Товаров в корзине после удаления: {user.Cart.Items.Count}");
-            Console.WriteLine();
-
-            //  12. УДАЛЕНИЕ ПОЗИЦИЙ ИЗ ВИШЛИСТА 
-            Console.WriteLine("12. Удаление позиции из вишлиста:");
-            var wishlistItemToRemove = user.Wishlist.Items.FirstOrDefault();
-            if (wishlistItemToRemove != null)
-            {
-                user.Wishlist.RemoveItem(wishlistItemToRemove.Id);
-            }
-            Console.WriteLine($"Товаров в вишлисте после удаления: {user.Wishlist.Count}");
-            Console.WriteLine();
-
-            //  13. ОЧИСТКА КОРЗИНЫ 
-            Console.WriteLine("13. Очистка корзины:");
-            user.Cart.Clear();
-            Console.WriteLine($"Корзина пуста: {user.Cart.Items.Count == 0}");
-            Console.WriteLine();
-
-            //  14. ОЧИСТКА ВИШЛИСТА 
-            Console.WriteLine("14. Очистка вишлиста:");
-            user.Wishlist.Clear();
-            Console.WriteLine($"Вишлист пуст: {user.Wishlist.Count == 0}");
-            Console.WriteLine();
-
-            //  15. ДЕМОНСТРАЦИЯ ToString() 
-            Console.WriteLine("15. Демонстрация ToString():");
-            Console.WriteLine($"Семейство: {chanel}");
-            Console.WriteLine($"Парфюм: {bleuChanel}");
-            Console.WriteLine($"Вариант: {bleu50ml}");
-            Console.WriteLine($"Пользователь: {user}");
-            Console.WriteLine($"Корзина: {user.Cart}");
-            Console.WriteLine($"Вишлист: {user.Wishlist}");
-            Console.WriteLine();
-
-            //  16. ДЕМОНСТРАЦИЯ ИСКЛЮЧЕНИЙ 
-            Console.WriteLine("16. Демонстрация исключений:");
-
-            Console.WriteLine("16.1. Попытка создать бренд с названием 'A':");
-            try { var _ = new BrandName("A"); }
-            catch (Exception ex) { Console.WriteLine($"  Ошибка: {ex.Message}"); }
-
-            Console.WriteLine("\n16.2. Попытка создать некорректный URL логотипа:");
-            try { var _ = new LogoUrl("not-a-url"); }
-            catch (Exception ex) { Console.WriteLine($"  Ошибка: {ex.Message}"); }
-
-            Console.WriteLine("\n16.3. Попытка создать SKU короче 4 символов:");
-            try { var _ = new Sku("AB"); }
-            catch (Exception ex) { Console.WriteLine($"  Ошибка: {ex.Message}"); }
-
-            Console.WriteLine("\n16.4. Попытка установить отрицательную цену на вариант:");
-            try { bleu50ml.SetPrice(-1000); }
-            catch (Exception ex) { Console.WriteLine($"  Ошибка: {ex.Message}"); }
-
-            Console.WriteLine("\n16.5. Попытка списать 1000 единиц (в наличии 15):");
-            try { bleu50ml.DecreaseStock(1000); }
-            catch (Exception ex) { Console.WriteLine($"  Ошибка: {ex.Message}"); }
-
-            Console.WriteLine("\n16.6. Попытка добавить в корзину с отрицательным количеством:");
-            try
-            {
-                var _ = new CartItem(
-                    user.Cart.Id,
-                    bleuChanel.Id,
-                    bleu50ml.Id,
-                    bleuChanel.Name,
-                    bleu50ml.VolumeMl,
-                    bleu50ml.Price,
-                    -5
-                );
-            }
-            catch (Exception ex) { Console.WriteLine($"  Ошибка: {ex.Message}"); }
-
-            Console.WriteLine("\n16.7. Попытка создать парфюм с пустым названием:");
-            try { var _ = new PerfumeName(""); }
-            catch (Exception ex) { Console.WriteLine($"  Ошибка: {ex.Message}"); }
-
-            Console.WriteLine("\n16.8. Попытка добавить дубликат в вишлист:");
-            var testItem = new WishlistItem(
-                user.Wishlist.Id,
-                sauvage.Id,
-                sauvage60ml.Id,
-                sauvage60ml.VolumeMl,
-                sauvage60ml.Price
-            );
-            try
-            {
-                user.Wishlist.AddItem(testItem);
-                user.Wishlist.AddItem(testItem);
-            }
-            catch (Exception ex) { Console.WriteLine($"  Ошибка: {ex.Message}"); }
-
-            Console.WriteLine("\n16.9. Попытка создать пользователя с пустым никнеймом:");
-            try { var _ = new Nickname(""); }
-            catch (Exception ex) { Console.WriteLine($"  Ошибка: {ex.Message}"); }
-
-            Console.WriteLine("\n16.10. Попытка создать вариант с нулевым объемом:");
-            try { var _ = new PerfumeVariant(bleuChanel.Id, 0, 1000, 10, new Sku("TEST00")); }
-            catch (Exception ex) { Console.WriteLine($"  Ошибка: {ex.Message}"); }
-
-            Console.WriteLine("\n16.11. Попытка создать описание длиннее 2000 символов:");
-            try
-            {
-                var longDescription = new string('A', 2001);
-                var _ = new Description(longDescription);
-            }
-            catch (Exception ex) { Console.WriteLine($"  Ошибка: {ex.Message}"); }
-
-            Console.WriteLine("\n16.12. Попытка добавить null в корзину:");
-            try { user.Cart.AddItem(null); }
-            catch (Exception ex) { Console.WriteLine($"  Ошибка: {ex.Message}"); }
-
-            Console.WriteLine("\n16.13. Попытка добавить null в вишлист:");
-            try { user.Wishlist.AddItem(null); }
-            catch (Exception ex) { Console.WriteLine($"  Ошибка: {ex.Message}"); }
+            Console.WriteLine($"  {v}");
         }
+        Console.WriteLine();
+
+        // ===== 11. ПРОСМОТР НОТ ПАРФЮМА =====
+        Console.WriteLine("--- 11. Просмотр нот парфюма ---");
+        Console.WriteLine($"Парфюм: {perfume.Name.Value}");
+        Console.WriteLine($"Нот: {perfume.Notes.Count}");
+        foreach (var n in perfume.Notes)
+        {
+            Console.WriteLine($"  {n}");
+        }
+        Console.WriteLine();
+
+        // ===== 12. УДАЛЕНИЕ НОТЫ ИЗ ПАРФЮМА =====
+        Console.WriteLine("--- 12. Удаление ноты из парфюма ---");
+        Console.WriteLine($"Нот до удаления: {perfume.Notes.Count}");
+        perfume.RemoveNote(note3.Id);
+        Console.WriteLine($"Нот после удаления: {perfume.Notes.Count}\n");
+
+        // ===== 13. УДАЛЕНИЕ ВАРИАНТА ИЗ ПАРФЮМА =====
+        Console.WriteLine("--- 13. Удаление варианта из парфюма ---");
+        Console.WriteLine($"Вариантов до удаления: {perfume.Variants.Count}");
+        perfume.RemoveVariant(variant3.Id);
+        Console.WriteLine($"Вариантов после удаления: {perfume.Variants.Count}\n");
+
+        // ===== 14. ИЗМЕНЕНИЕ ЦЕНЫ ВАРИАНТА =====
+        Console.WriteLine("--- 14. Изменение цены варианта ---");
+        Console.WriteLine($"Старая цена: {variant1.Price.Value}");
+        variant1.SetPrice(new Price(9999.99m));
+        Console.WriteLine($"Новая цена: {variant1.Price.Value}\n");
+
+        // ===== 15. ИЗМЕНЕНИЕ SKU =====
+        Console.WriteLine("--- 15. Изменение SKU ---");
+        Console.WriteLine($"Старый SKU: {variant1.Sku.Value}");
+        variant1.SetSku(new Sku("CH-N5-30-NEW"));
+        Console.WriteLine($"Новый SKU: {variant1.Sku.Value}\n");
+
+        // ===== 16. УПРАВЛЕНИЕ СКЛАДОМ =====
+        Console.WriteLine("--- 16. Управление складом ---");
+        Console.WriteLine($"На складе: {variant1.QuantityInStock}");
+        variant1.DecreaseStock(3);
+        Console.WriteLine($"После бронирования 3 шт: {variant1.QuantityInStock}");
+        variant1.IncreaseStock(5);
+        Console.WriteLine($"После поставки 5 шт: {variant1.QuantityInStock}");
+        variant1.SetQuantityInStock(20);
+        Console.WriteLine($"После инвентаризации: {variant1.QuantityInStock}\n");
+
+        // ===== 17. АКТИВАЦИЯ/ДЕАКТИВАЦИЯ ПАРФЮМА =====
+        Console.WriteLine("--- 17. Активация/деактивация парфюма ---");
+        Console.WriteLine($"Активен: {perfume.IsActive}");
+        perfume.SetActive(false);
+        Console.WriteLine($"После деактивации: {perfume.IsActive}");
+        perfume.SetActive(true);
+        Console.WriteLine($"После активации: {perfume.IsActive}\n");
+
+        // ===== 18. СМЕНА ИМЕНИ ПОЛЬЗОВАТЕЛЯ =====
+        Console.WriteLine("--- 18. Смена имени пользователя ---");
+        Console.WriteLine($"Старое имя: {user.Username}");
+        user.ChangeUsername("FragranceMaster");
+        Console.WriteLine($"Новое имя: {user.Username}\n");
+
+        // ===== 19. ДЕМОНСТРАЦИЯ ИСКЛЮЧЕНИЙ =====
+        Console.WriteLine("--- 19. Демонстрация исключений ---\n");
+
+        Console.WriteLine("19.1. BrandName с пустой строкой:");
+        try { var _ = new BrandName(""); }
+        catch (Exception ex) { Console.WriteLine($"  {ex.GetType().Name}: {ex.Message}\n"); }
+
+        Console.WriteLine("19.2. BrandName длиннее 100 символов:");
+        try { var _ = new BrandName(new string('a', 101)); }
+        catch (Exception ex) { Console.WriteLine($"  {ex.GetType().Name}: {ex.Message}\n"); }
+
+        Console.WriteLine("19.3. PerfumeName с пустой строкой:");
+        try { var _ = new PerfumeName(""); }
+        catch (Exception ex) { Console.WriteLine($"  {ex.GetType().Name}: {ex.Message}\n"); }
+
+        Console.WriteLine("19.4. PerfumeName длиннее 100 символов:");
+        try { var _ = new PerfumeName(new string('a', 101)); }
+        catch (Exception ex) { Console.WriteLine($"  {ex.GetType().Name}: {ex.Message}\n"); }
+
+        Console.WriteLine("19.5. Price = 0:");
+        try { var _ = new Price(0); }
+        catch (Exception ex) { Console.WriteLine($"  {ex.GetType().Name}: {ex.Message}\n"); }
+
+        Console.WriteLine("19.6. Price = -500:");
+        try { var _ = new Price(-500); }
+        catch (Exception ex) { Console.WriteLine($"  {ex.GetType().Name}: {ex.Message}\n"); }
+
+        Console.WriteLine("19.7. Volume = 0:");
+        try { var _ = new Volume(0); }
+        catch (Exception ex) { Console.WriteLine($"  {ex.GetType().Name}: {ex.Message}\n"); }
+
+        Console.WriteLine("19.8. Sku с пустой строкой:");
+        try { var _ = new Sku(""); }
+        catch (Exception ex) { Console.WriteLine($"  {ex.GetType().Name}: {ex.Message}\n"); }
+
+        Console.WriteLine("19.9. Sku длиннее 50 символов:");
+        try { var _ = new Sku(new string('X', 51)); }
+        catch (Exception ex) { Console.WriteLine($"  {ex.GetType().Name}: {ex.Message}\n"); }
+
+        Console.WriteLine("19.10. Дубликат варианта в Perfume:");
+        try { perfume.AddVariant(new PerfumeVariant(Guid.NewGuid(), perfume.Id, new Volume(30), new Price(5000), new Sku("TST-30"), 5)); }
+        catch (Exception ex) { Console.WriteLine($"  {ex.GetType().Name}: {ex.Message}\n"); }
+
+        Console.WriteLine("19.11. Дубликат ноты в Perfume:");
+        try { perfume.AddNote(note1); }
+        catch (Exception ex) { Console.WriteLine($"  {ex.GetType().Name}: {ex.Message}\n"); }
+
+        Console.WriteLine("19.12. Отрицательное количество в корзину:");
+        try { cart.AddItem(perfume, variant1, -5); }
+        catch (Exception ex) { Console.WriteLine($"  {ex.GetType().Name}: {ex.Message}\n"); }
+
+        Console.WriteLine("19.13. Количество 0 в корзину:");
+        try { cart.AddItem(perfume, variant1, 0); }
+        catch (Exception ex) { Console.WriteLine($"  {ex.GetType().Name}: {ex.Message}\n"); }
+
+        Console.WriteLine("19.14. Превышение остатка на складе:");
+        try { cart.AddItem(perfume, variant1, 1000); }
+        catch (Exception ex) { Console.WriteLine($"  {ex.GetType().Name}: {ex.Message}\n"); }
+
+        Console.WriteLine("19.15. Неактивный парфюм в корзину:");
+        perfume.SetActive(false);
+        try { cart.AddItem(perfume, variant1, 1); }
+        catch (Exception ex) { Console.WriteLine($"  {ex.GetType().Name}: {ex.Message}\n"); }
+        perfume.SetActive(true);
+
+        Console.WriteLine("19.16. Неактивный парфюм в вишлист:");
+        perfume.SetActive(false);
+        try { wishlist.AddItem(perfume, variant1); }
+        catch (Exception ex) { Console.WriteLine($"  {ex.GetType().Name}: {ex.Message}\n"); }
+        perfume.SetActive(true);
+
+        Console.WriteLine("19.17. Дубликат в корзине:");
+        cart.AddItem(perfume, variant1, 1);
+        try { cart.AddItem(perfume, variant1, 1); }
+        catch (Exception ex) { Console.WriteLine($"  {ex.GetType().Name}: {ex.Message}\n"); }
+        cart.Clear();
+
+        Console.WriteLine("19.18. Дубликат в вишлисте:");
+        wishlist.AddItem(perfume, variant1);
+        try { wishlist.AddItem(perfume, variant1); }
+        catch (Exception ex) { Console.WriteLine($"  {ex.GetType().Name}: {ex.Message}\n"); }
+        wishlist.Clear();
+
+        Console.WriteLine("19.19. Удаление несуществующего товара из корзины:");
+        try { cart.RemoveItem(Guid.NewGuid()); }
+        catch (Exception ex) { Console.WriteLine($"  {ex.GetType().Name}: {ex.Message}\n"); }
+
+        Console.WriteLine("19.20. Удаление несуществующего товара из вишлиста:");
+        try { wishlist.RemoveItem(Guid.NewGuid()); }
+        catch (Exception ex) { Console.WriteLine($"  {ex.GetType().Name}: {ex.Message}\n"); }
+
+        Console.WriteLine("19.21. Обновление количества несуществующего товара:");
+        try { cart.UpdateItemQuantity(Guid.NewGuid(), 5); }
+        catch (Exception ex) { Console.WriteLine($"  {ex.GetType().Name}: {ex.Message}\n"); }
+
+        Console.WriteLine("19.22. Обновление количества на 0:");
+        var tempItem = cart.AddItem(perfume, variant1, 1);
+        try { cart.UpdateItemQuantity(tempItem.Id, 0); }
+        catch (Exception ex) { Console.WriteLine($"  {ex.GetType().Name}: {ex.Message}\n"); }
+        cart.Clear();
+
+        Console.WriteLine("19.23. Отрицательное списание со склада:");
+        try { variant1.DecreaseStock(-5); }
+        catch (Exception ex) { Console.WriteLine($"  {ex.GetType().Name}: {ex.Message}\n"); }
+
+        Console.WriteLine("19.24. Списание больше остатка:");
+        try { variant1.DecreaseStock(1000); }
+        catch (Exception ex) { Console.WriteLine($"  {ex.GetType().Name}: {ex.Message}\n"); }
+
+        Console.WriteLine("19.25. Отрицательное количество на складе:");
+        try { variant1.SetQuantityInStock(-10); }
+        catch (Exception ex) { Console.WriteLine($"  {ex.GetType().Name}: {ex.Message}\n"); }
+
+        Console.WriteLine("19.26. User с null username:");
+        try { var _ = new User(Guid.NewGuid(), null!); }
+        catch (Exception ex) { Console.WriteLine($"  {ex.GetType().Name}: {ex.Message}\n"); }
+
+        Console.WriteLine("19.27. Brand с null BrandName:");
+        try { var _ = new Brand(Guid.NewGuid(), null!, new LogoUrl("logo.png"), new DescriptionText("desc")); }
+        catch (Exception ex) { Console.WriteLine($"  {ex.GetType().Name}: {ex.Message}\n"); }
+
+        Console.WriteLine("19.28. Perfume с null PerfumeName:");
+        try { var _ = new Perfume(Guid.NewGuid(), brand.Id, family.Id, null!, new DescriptionText("desc"), Longevity.Medium, new LogoUrl("img.jpg")); }
+        catch (Exception ex) { Console.WriteLine($"  {ex.GetType().Name}: {ex.Message}\n"); }
+
+        Console.WriteLine("19.29. CartItem с количеством 0:");
+        try { var _ = new CartItem(Guid.NewGuid(), cart.Id, perfume.Id, variant1.Id, new PerfumeName("Test"), new Volume(50), new Price(100), 0); }
+        catch (Exception ex) { Console.WriteLine($"  {ex.GetType().Name}: {ex.Message}\n"); }
+
+        Console.WriteLine("19.30. ChangeUsername на пустую строку:");
+        try { user.ChangeUsername(""); }
+        catch (Exception ex) { Console.WriteLine($"  {ex.GetType().Name}: {ex.Message}\n"); }
+
+        // ===== 20. ДЕМОНСТРАЦИЯ TOSTRING() =====
+        Console.WriteLine("--- 20. Демонстрация ToString() ---");
+        Console.WriteLine($"User:             {user}");
+        Console.WriteLine($"Brand:            {brand}");
+        Console.WriteLine($"FragranceFamily:  {family}");
+        Console.WriteLine($"Note1:            {note1}");
+        Console.WriteLine($"Note2:            {note2}");
+        Console.WriteLine($"Note3:            {note3}");
+        Console.WriteLine($"Perfume:          {perfume}");
+        Console.WriteLine($"PerfumeVariant1:  {variant1}");
+        Console.WriteLine($"PerfumeVariant2:  {variant2}");
+        Console.WriteLine($"Cart:             {cart}");
+        Console.WriteLine($"CartItem1:        {cartItem1}");
+        Console.WriteLine($"Wishlist:         {wishlist}");
+        Console.WriteLine($"WishlistItem1:    {wishlistItem1}");
     }
 }

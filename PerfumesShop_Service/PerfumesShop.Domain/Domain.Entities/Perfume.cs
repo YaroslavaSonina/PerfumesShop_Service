@@ -1,95 +1,92 @@
-﻿using PerfumesShop.Domain.Enums;
+﻿using PerfumesShop.Domain.Base;
+using PerfumesShop.Domain.Enums;
+using PerfumesShop.Domain.Exceptions;
 using PerfumesShop.ValueObject;
 
 namespace PerfumesShop.Domain.Entities;
 
-public class Perfume
+public class Perfume : Entity<Guid>
 {
-    public Guid Id { get; private set; }
+    private readonly ICollection<PerfumeVariant> _variants = [];
+    private readonly ICollection<Note> _notes = [];
+
     public Guid BrandId { get; private set; }
     public Guid FamilyId { get; private set; }
-    public PerfumeName Name { get; private set; }           
-    public Description Description { get; private set; }   
-    public TopNotes TopNotes { get; private set; }          
-    public HeartNotes HeartNotes { get; private set; }   
-    public BaseNotes BaseNotes { get; private set; }       
+    public PerfumeName Name { get; private set; }
+    public DescriptionText Description { get; private set; }
+    public DescriptionText TopNotes { get; private set; }
+    public DescriptionText HeartNotes { get; private set; }
+    public DescriptionText BaseNotes { get; private set; }
     public Longevity Longevity { get; private set; }
-    public MainImageUrl MainImageUrl { get; private set; } 
+    public LogoUrl MainImageUrl { get; private set; }
     public bool IsActive { get; private set; }
 
-    public FragranceFamily Family { get; private set; }
-    private readonly List<PerfumeVariant> _variants = new();
-    public IReadOnlyCollection<PerfumeVariant> Variants => _variants.AsReadOnly();
+    public IReadOnlyCollection<PerfumeVariant> Variants => _variants.ToList().AsReadOnly();
+    public IReadOnlyCollection<Note> Notes => _notes.ToList().AsReadOnly();
 
-    private Perfume() { }
+    protected Perfume() { }
 
     public Perfume(
+        Guid id,
         Guid brandId,
         Guid familyId,
         PerfumeName name,
-        Description description,
-        TopNotes topNotes,
-        HeartNotes heartNotes,
-        BaseNotes baseNotes,
+        DescriptionText description,
         Longevity longevity,
-        MainImageUrl mainImageUrl)
+        LogoUrl mainImageUrl,
+        bool isActive = true) : base(id)
     {
-        Id = Guid.NewGuid();
         BrandId = brandId;
         FamilyId = familyId;
-        Name = name;
-        Description = description;
-        TopNotes = topNotes;
-        HeartNotes = heartNotes;
-        BaseNotes = baseNotes;
+        Name = name ?? throw new ArgumentNullValueException(nameof(name));
+        Description = description ?? throw new ArgumentNullValueException(nameof(description));
+        TopNotes = new DescriptionText(string.Empty);
+        HeartNotes = new DescriptionText(string.Empty);
+        BaseNotes = new DescriptionText(string.Empty);
         Longevity = longevity;
-        MainImageUrl = mainImageUrl;
-        IsActive = true;
+        MainImageUrl = mainImageUrl ?? throw new ArgumentNullValueException(nameof(mainImageUrl));
+        IsActive = isActive;
     }
 
-    public void UpdateName(PerfumeName name) => Name = name;
-    public void UpdateDescription(Description description) => Description = description;
-    public void UpdateTopNotes(TopNotes topNotes) => TopNotes = topNotes;
-    public void UpdateHeartNotes(HeartNotes heartNotes) => HeartNotes = heartNotes;
-    public void UpdateBaseNotes(BaseNotes baseNotes) => BaseNotes = baseNotes;
-    public void UpdateMainImage(MainImageUrl mainImageUrl) => MainImageUrl = mainImageUrl;
-
-    public void Activate() => IsActive = true;
-    public void Deactivate() => IsActive = false;
+    public bool SetActive(bool isActive)
+    {
+        if (IsActive == isActive) return false;
+        IsActive = isActive;
+        return true;
+    }
 
     public void AddVariant(PerfumeVariant variant)
     {
+        if (variant == null) throw new ArgumentNullValueException(nameof(variant));
+        if (_variants.Any(v => v.Volume == variant.Volume))
+            throw new VariantAlreadyExistsException(variant.Volume, this);
         _variants.Add(variant);
     }
 
-    public List<int> GetAvailableVolumes()
+    public void RemoveVariant(Guid variantId)
     {
-        return _variants.Where(v => v.QuantityInStock > 0)
-                       .Select(v => v.VolumeMl)
-                       .Distinct()
-                       .OrderBy(v => v)
-                       .ToList();
+        var variant = _variants.FirstOrDefault(v => v.Id == variantId)
+                      ?? throw new InvalidOperationException($"Variant with id '{variantId}' not found in perfume '{Name}'.");
+        _variants.Remove(variant);
     }
 
-    public PerfumeVariant? GetVariantByVolume(int volumeMl)
+    public void AddNote(Note note)
     {
-        return _variants.FirstOrDefault(v => v.VolumeMl == volumeMl);
+        if (note == null) throw new ArgumentNullValueException(nameof(note));
+        if (_notes.Any(n => n.Id == note.Id))
+            throw new NoteAlreadyAddedException(note.Id, this);
+        _notes.Add(note);
     }
 
-    public decimal GetPriceForVolume(int volumeMl)
+    public void RemoveNote(Guid noteId)
     {
-        var variant = _variants.FirstOrDefault(v => v.VolumeMl == volumeMl);
-        return variant?.Price ?? 0;
-    }
-
-    public bool IsVolumeAvailable(int volumeMl)
-    {
-        var variant = _variants.FirstOrDefault(v => v.VolumeMl == volumeMl);
-        return variant != null && variant.QuantityInStock > 0;
+        var note = _notes.FirstOrDefault(n => n.Id == noteId)
+                   ?? throw new InvalidOperationException($"Note with id '{noteId}' not found in perfume '{Name}'.");
+        _notes.Remove(note);
     }
 
     public override string ToString()
     {
-        return $"Perfume [Id: {Id}, Name: {Name}, BrandId: {BrandId}, FamilyId: {FamilyId}, Longevity: {Longevity}]";
+        return $"Perfume {Id} Name: {Name} BrandId: {BrandId} FamilyId: {FamilyId} Active: {IsActive}";
     }
 }

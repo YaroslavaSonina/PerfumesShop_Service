@@ -1,48 +1,56 @@
-﻿namespace PerfumesShop.Domain.Entities;
+﻿using PerfumesShop.Domain.Base;
+using PerfumesShop.Domain.Entities;
+using PerfumesShop.Domain.Exceptions;
+using PerfumesShop.ValueObject;
 
-public class Cart
+namespace PerfumesShop.Domain.Entities;
+
+public class Cart : Entity<Guid>
 {
-    public Guid Id { get; private set; }
-    public Guid UserId { get; private set; }
-
-    private readonly List<CartItem> _items = new();
-    public IReadOnlyCollection<CartItem> Items => _items.AsReadOnly();
+    private readonly ICollection<CartItem> _items = [];
 
     public User User { get; private set; }
+    public IReadOnlyCollection<CartItem> Items => _items.ToList().AsReadOnly();
 
-    public decimal TotalPrice => _items.Sum(item => item.PriceAtAdd * item.Quantity);
+    protected Cart() { }
 
-    private Cart() { }
-
-    public Cart(Guid userId)
+    public Cart(Guid id, User user) : base(id)
     {
-        Id = Guid.NewGuid();
-        UserId = userId;
+        User = user ?? throw new ArgumentNullValueException(nameof(user));
     }
 
-    public void AddItem(CartItem item)
+    public CartItem AddItem(Perfume perfume, PerfumeVariant variant, int quantity)
     {
-        if (item == null)
-            throw new ArgumentNullException(nameof(item));
+        if (perfume == null) throw new ArgumentNullValueException(nameof(perfume));
+        if (variant == null) throw new ArgumentNullValueException(nameof(variant));
+        if (quantity <= 0) throw new ArgumentOutOfRangeException(nameof(quantity), "Quantity must be positive.");
+        if (!perfume.IsActive) throw new InactivePerfumeException(perfume.Id);
 
-        var existingItem = _items.FirstOrDefault(i =>
-            i.PerfumeId == item.PerfumeId && i.VariantId == item.VariantId);
-
+        var existingItem = _items.FirstOrDefault(i => i.PerfumeId == perfume.Id && i.VariantId == variant.Id);
         if (existingItem != null)
-        {
-            existingItem.IncreaseQuantity(item.Quantity);
-        }
-        else
-        {
-            _items.Add(item);
-        }
+            throw new PerfumeAlreadyInCartException(perfume.Id, variant.Id, this);
+
+        if (variant.QuantityInStock < quantity)
+            throw new InsufficientStockException(variant.Id, quantity, variant.QuantityInStock);
+
+        var item = new CartItem(Guid.NewGuid(), Id, perfume.Id, variant.Id, perfume.Name, variant.Volume, variant.Price, quantity);
+        _items.Add(item);
+        return item;
     }
 
-    public void RemoveItem(Guid cartItemId)
+    public bool UpdateItemQuantity(Guid itemId, int newQuantity)
     {
-        var item = _items.FirstOrDefault(i => i.Id == cartItemId);
-        if (item != null)
-            _items.Remove(item);
+        if (newQuantity <= 0) throw new ArgumentOutOfRangeException(nameof(newQuantity), "Quantity must be positive.");
+        var item = _items.FirstOrDefault(i => i.Id == itemId)
+                   ?? throw new CartItemNotFoundException(itemId, this);
+        return item.SetQuantity(newQuantity);
+    }
+
+    public void RemoveItem(Guid itemId)
+    {
+        var item = _items.FirstOrDefault(i => i.Id == itemId)
+                   ?? throw new CartItemNotFoundException(itemId, this);
+        _items.Remove(item);
     }
 
     public void Clear()
@@ -50,18 +58,8 @@ public class Cart
         _items.Clear();
     }
 
-    public void UpdateQuantity(Guid cartItemId, int newQuantity)
-    {
-        var item = _items.FirstOrDefault(i => i.Id == cartItemId);
-        if (item != null)
-            item.SetQuantity(newQuantity);
-    }
-
     public override string ToString()
     {
-        if (!_items.Any())
-            return $"Cart [Id: {Id}, UserId: {UserId}, Empty]";
-
-        return $"Cart [Id: {Id}, UserId: {UserId}, ItemsCount: {_items.Count}, TotalPrice: {TotalPrice:C}]";
+        return $"Cart {Id} UserId: {User.Id} ItemsCount: {_items.Count}";
     }
 }

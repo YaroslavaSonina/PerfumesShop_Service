@@ -1,37 +1,41 @@
-﻿namespace PerfumesShop.Domain.Entities;
+﻿using PerfumesShop.Domain.Base;
+using PerfumesShop.Domain.Exceptions;
+using PerfumesShop.ValueObject;
 
-public class WishlistItem
+namespace PerfumesShop.Domain.Entities;
+
+public class WishlistItem : Entity<Guid>
 {
-    public Guid Id { get; private set; }
     public Guid WishlistId { get; private set; }
     public Guid PerfumeId { get; private set; }
     public Guid VariantId { get; private set; }
-    public int VolumeMl { get; private set; }
-    public decimal PriceAtAdd { get; private set; }
+    public Price PriceAtAdd { get; private set; }
 
-    public Wishlist Wishlist { get; private set; }
-    public Perfume Perfume { get; private set; }
-    public PerfumeVariant Variant { get; private set; }
-
-    private WishlistItem() { }
+    protected WishlistItem() { }
 
     public WishlistItem(
+        Guid id,
         Guid wishlistId,
         Guid perfumeId,
         Guid variantId,
-        int volumeMl,
-        decimal priceAtAdd)
+        Price priceAtAdd) : base(id)
     {
-        Id = Guid.NewGuid();
         WishlistId = wishlistId;
         PerfumeId = perfumeId;
         VariantId = variantId;
-        VolumeMl = volumeMl;
-        PriceAtAdd = priceAtAdd;
+        PriceAtAdd = priceAtAdd ?? throw new ArgumentNullValueException(nameof(priceAtAdd));
+    }
+
+    public bool SetPriceAtAdd(Price newPrice)
+    {
+        if (newPrice == null) throw new ArgumentNullValueException(nameof(newPrice));
+        if (PriceAtAdd == newPrice) return false;
+        PriceAtAdd = newPrice;
+        return true;
     }
 
     public override string ToString()
     {
-        return $"WishlistItem [Id: {Id}, PerfumeId: {PerfumeId}, Volume: {VolumeMl}ml, Price: {PriceAtAdd}]";
+        return $"WishlistItem {Id} WishlistId: {WishlistId} PerfumeId: {PerfumeId} VariantId: {VariantId} PriceAtAdd: {PriceAtAdd}";
     }
 }

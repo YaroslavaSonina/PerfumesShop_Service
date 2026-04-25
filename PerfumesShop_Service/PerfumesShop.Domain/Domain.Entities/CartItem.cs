@@ -1,59 +1,58 @@
-﻿using PerfumesShop.ValueObject;
+﻿using PerfumesShop.Domain.Base;
+using PerfumesShop.Domain.Exceptions;
+using PerfumesShop.ValueObject;
 
 namespace PerfumesShop.Domain.Entities;
 
-public class CartItem
+public class CartItem : Entity<Guid>
 {
-    public Guid Id { get; private set; }
     public Guid CartId { get; private set; }
     public Guid PerfumeId { get; private set; }
     public Guid VariantId { get; private set; }
-    public PerfumeName Name { get; private set; }  
-    public int VolumeMl { get; private set; }
-    public decimal PriceAtAdd { get; private set; }
+    public PerfumeName Name { get; private set; }
+    public Volume Volume { get; private set; }
+    public Price PriceAtAdd { get; private set; }
     public int Quantity { get; private set; }
 
-    public Cart Cart { get; private set; }
-
-    private CartItem() { }
+    protected CartItem() { }
 
     public CartItem(
+        Guid id,
         Guid cartId,
         Guid perfumeId,
         Guid variantId,
-        PerfumeName name,  
-        int volumeMl,
-        decimal priceAtAdd,
-        int quantity)
+        PerfumeName name,
+        Volume volume,
+        Price priceAtAdd,
+        int quantity) : base(id)
     {
-        Id = Guid.NewGuid();
         CartId = cartId;
         PerfumeId = perfumeId;
         VariantId = variantId;
-        Name = name;
-        VolumeMl = volumeMl;
-        PriceAtAdd = priceAtAdd;
-        SetQuantity(quantity);
+        Name = name ?? throw new ArgumentNullValueException(nameof(name));
+        Volume = volume ?? throw new ArgumentNullValueException(nameof(volume));
+        PriceAtAdd = priceAtAdd ?? throw new ArgumentNullValueException(nameof(priceAtAdd));
+        Quantity = quantity > 0 ? quantity : throw new ArgumentOutOfRangeException(nameof(quantity), "Quantity must be positive.");
     }
 
-    public void SetQuantity(int quantity)
+    public bool SetQuantity(int newQuantity)
     {
-        if (quantity <= 0)
-            throw new ArgumentException("Количество должно быть больше нуля");
-        Quantity = quantity;
+        if (newQuantity <= 0) throw new ArgumentOutOfRangeException(nameof(newQuantity), "Quantity must be positive.");
+        if (Quantity == newQuantity) return false;
+        Quantity = newQuantity;
+        return true;
     }
 
-    public void IncreaseQuantity(int amount)
+    public bool SetPriceAtAdd(Price newPrice)
     {
-        if (amount <= 0)
-            throw new ArgumentException("Количество для увеличения должно быть больше нуля");
-        Quantity += amount;
+        if (newPrice == null) throw new ArgumentNullValueException(nameof(newPrice));
+        if (PriceAtAdd == newPrice) return false;
+        PriceAtAdd = newPrice;
+        return true;
     }
-
-    public decimal GetTotalPrice() => PriceAtAdd * Quantity;
 
     public override string ToString()
     {
-        return $"CartItem [Id: {Id}, Perfume: {Name}, Volume: {VolumeMl}ml, Quantity: {Quantity}, PriceAtAdd: {PriceAtAdd}, Total: {GetTotalPrice()}]";
+        return $"CartItem {Id} CartId: {CartId} PerfumeId: {PerfumeId} VariantId: {VariantId} Name: {Name} Volume: {Volume}ml Quantity: {Quantity} PriceAtAdd: {PriceAtAdd}";
     }
 }

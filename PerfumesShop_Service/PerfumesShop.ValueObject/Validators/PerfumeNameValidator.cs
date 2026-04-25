@@ -5,18 +5,18 @@ namespace PerfumesShop.ValueObject.Validators;
 
 public class PerfumeNameValidator : IValidator<string>
 {
-    public static int MinLength => 3;
-    public static int MaxLength => 200;
+    public static int MAX_LENGTH => 100;
+    public static int MIN_LENGTH => 1;
 
     public void Validate(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
             throw new ArgumentNullOrWhiteSpaceException(nameof(value));
 
-        if (value.Length < MinLength)
-            throw new ArgumentShortValueException(nameof(value), value, MinLength);
+        if (value.Length > MAX_LENGTH)
+            throw new ArgumentLongValueException(nameof(value), value, MAX_LENGTH);
 
-        if (value.Length > MaxLength)
-            throw new ArgumentLongValueException(nameof(value), value, MaxLength);
+        if (value.Length < MIN_LENGTH)
+            throw new ArgumentShortValueException(nameof(value), value, MIN_LENGTH);
     }
 }
